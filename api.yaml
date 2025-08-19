@@ -1,0 +1,235 @@
+openapi: 3.0.3
+info:
+  title: Smart Parking System API
+  version: 1.0.0
+  description: API documentation for the smart parking management system.
+
+servers:
+  - url: http://localhost:5000
+    description: Local development server
+
+paths:
+  /register:
+    post:
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '302':
+          description: Redirect to login after registration
+
+  /login:
+    post:
+      summary: Log in an existing user
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '302':
+          description: Redirect to user dashboard after login
+
+  /logout:
+    get:
+      summary: Log out the current user
+      responses:
+        '302':
+          description: Redirect to home after logout
+
+  /lots:
+    get:
+      summary: Get all available parking lots
+      responses:
+        '200':
+          description: A list of parking lots
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ParkingLot'
+
+  /reserve/{spot_id}:
+    post:
+      summary: Reserve a parking spot
+      parameters:
+        - name: spot_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                duration:
+                  type: number
+                  description: Reservation duration in hours
+      responses:
+        '302':
+          description: Redirect to dashboard after reservation
+
+  /user/history:
+    get:
+      summary: Get the reservation history of the logged-in user
+      responses:
+        '200':
+          description: List of user's reservations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Reservation'
+
+  /admin/lots:
+    get:
+      summary: Admin view of all parking lots
+      responses:
+        '200':
+          description: List of all lots
+    post:
+      summary: Create a new parking lot
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [prime_location_name, price, max_spots]
+              properties:
+                prime_location_name:
+                  type: string
+                price:
+                  type: number
+                address:
+                  type: string
+                pincode:
+                  type: string
+                max_spots:
+                  type: integer
+      responses:
+        '302':
+          description: Redirect to lots page
+
+  /admin/lots/edit/{lot_id}:
+    post:
+      summary: Edit a parking lot
+      parameters:
+        - name: lot_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                prime_location_name:
+                  type: string
+                price:
+                  type: number
+                address:
+                  type: string
+                pincode:
+                  type: string
+                max_spots:
+                  type: integer
+      responses:
+        '302':
+          description: Redirect after update
+
+  /admin/lots/delete/{lot_id}:
+    post:
+      summary: Delete a parking lot
+      parameters:
+        - name: lot_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '302':
+          description: Redirect to lots page
+
+components:
+  schemas:
+    ParkingLot:
+      type: object
+      properties:
+        id:
+          type: integer
+        prime_location_name:
+          type: string
+        price:
+          type: number
+        address:
+          type: string
+        pincode:
+          type: string
+        max_spots:
+          type: integer
+
+    ParkingSpot:
+      type: object
+      properties:
+        id:
+          type: integer
+        lot_id:
+          type: integer
+        status:
+          type: string
+          enum: [A, O]
+
+    Reservation:
+      type: object
+      properties:
+        id:
+          type: integer
+        spot_id:
+          type: integer
+        user_id:
+          type: integer
+        parking_timestamp:
+          type: string
+          format: date-time
+        leaving_timestamp:
+          type: string
+          format: date-time
+        cost:
+          type: number
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        role:
+          type: string
+          enum: [user, admin]
